@@ -2,9 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Virtual Smart Classroom Monitoring System</title>
-  <meta name="description" content="Software-only IoT classroom monitoring dashboard with simulated sensors." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071018" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Smart Classroom Telemetry · Campus Operations</title>
+  <meta name="description" content="Campus smart classroom telemetry dashboard for live environmental monitoring." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -14,167 +17,246 @@
   <div class="bg-grid" aria-hidden="true"></div>
   <div class="bg-glow" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true"></div>
-      <div>
-        <p class="brand-kicker">Software-Only IoT</p>
-        <h1>Virtual Smart Classroom</h1>
-      </div>
-    </div>
-    <div class="topbar-meta">
-      <div class="live-pill">
-        <span class="live-dot"></span>
-        <span>LIVE SIMULATION</span>
-      </div>
-      <div class="clock-block">
-        <span class="clock-label">Last update</span>
-        <time id="lastUpdate">--:--:--</time>
-      </div>
-    </div>
-  </header>
-
-  <main class="layout">
-    <section class="hero-status">
-      <div>
-        <p class="section-label">Classroom Status</p>
-        <h2 id="classroomStatus">Normal Conditions</h2>
-        <p id="statusMessage" class="status-copy">
-          Virtual sensors are streaming simulated MQTT readings every 3 seconds.
+  <!-- LOGIN -->
+  <section id="loginScreen" class="login-screen" aria-label="Operator sign in">
+    <div class="login-shell">
+      <div class="login-brand">
+        <div class="brand-mark login-mark" aria-hidden="true"></div>
+        <p class="brand-kicker">Campus Operations Platform</p>
+        <h1>Smart Classroom Telemetry</h1>
+        <p class="login-sub">
+          Secure access to live environmental sensors, occupancy analytics, and facility alerts across campus buildings.
         </p>
+        <ul class="login-points">
+          <li>Encrypted operator session</li>
+          <li>MQTT sensor gateway online</li>
+          <li>Building A · Building B · Lab Wing C</li>
+        </ul>
       </div>
-      <div class="mqtt-panel">
-        <div class="mqtt-row">
-          <span>MQTT Broker</span>
-          <strong id="mqttStatus">Connected</strong>
+
+      <form id="loginForm" class="login-card" autocomplete="on">
+        <div class="login-card-head">
+          <h2>Operator Sign In</h2>
+          <p>Use your facilities credentials to continue.</p>
         </div>
-        <div class="mqtt-row">
-          <span>Topic</span>
-          <strong>classroom/sensors/#</strong>
+
+        <label class="field">
+          <span>Username</span>
+          <input id="loginUser" name="username" type="text" placeholder="OPERATOR ID" autocomplete="username" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input id="loginPass" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+            <button type="button" id="togglePass" class="eye-btn" aria-label="Show password">Show</button>
+          </div>
+        </label>
+
+        <div class="login-row">
+          <label class="remember">
+            <input type="checkbox" id="rememberMe" checked />
+            <span>Keep session on this device</span>
+          </label>
+          <span class="forgot">Forgot access?</span>
         </div>
-        <div class="mqtt-row">
-          <span>Refresh</span>
-          <strong>Every 3s</strong>
+
+        <p id="loginError" class="login-error" hidden>Invalid credentials. Check username and password.</p>
+
+        <button type="submit" class="login-btn">
+          <span>Sign in to Dashboard</span>
+        </button>
+
+        <div class="login-footer-meta">
+          <span>TLS 1.3 · Session token</span>
+          <span>Ops Console v2.4</span>
         </div>
-        <div class="pulse-bar" aria-hidden="true">
-          <span></span>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div id="appShell" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <p class="brand-kicker">Campus Sensor Network</p>
+          <h1>Smart Classroom Telemetry</h1>
         </div>
       </div>
-    </section>
+      <div class="topbar-meta">
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span>LIVE SENSOR FEED</span>
+        </div>
+        <div class="clock-block">
+          <span class="clock-label">Last update</span>
+          <time id="lastUpdate">--:--:--</time>
+        </div>
+        <button type="button" id="logoutBtn" class="ghost-btn logout-btn">Sign out</button>
+      </div>
+    </header>
 
-    <section class="metrics" aria-label="Sensor readings">
-      <article class="metric-card" data-metric="temperature">
-        <div class="metric-head">
-          <p>Temperature</p>
-          <span class="badge" id="tempBadge">OK</span>
-        </div>
-        <div class="metric-value">
-          <span id="tempValue">--</span><small>°C</small>
-        </div>
-        <div class="meter"><div id="tempMeter" class="meter-fill"></div></div>
-        <p class="metric-hint">Comfort range 20–26°C</p>
-      </article>
+    <nav class="room-switcher" aria-label="Classroom selector">
+      <button type="button" class="room-tab active" data-room="a101">
+        <span class="room-id">A-101</span>
+        <span class="room-name">Lecture Hall</span>
+        <span class="room-cap">Cap 40</span>
+      </button>
+      <button type="button" class="room-tab" data-room="b204">
+        <span class="room-id">B-204</span>
+        <span class="room-name">Classroom</span>
+        <span class="room-cap">Cap 32</span>
+      </button>
+      <button type="button" class="room-tab" data-room="c102">
+        <span class="room-id">C-102</span>
+        <span class="room-name">Lab / Quiet</span>
+        <span class="room-cap">Cap 28</span>
+      </button>
+    </nav>
 
-      <article class="metric-card" data-metric="humidity">
-        <div class="metric-head">
-          <p>Humidity</p>
-          <span class="badge" id="humBadge">OK</span>
+    <main class="layout">
+      <section class="hero-status">
+        <div>
+          <p class="section-label">Classroom Status</p>
+          <h2 id="classroomStatus">Normal Conditions</h2>
+          <p id="statusMessage" class="status-copy">
+            Live telemetry stream is healthy. Monitoring environmental conditions.
+          </p>
+          <p id="activeRoomLabel" class="active-room-label">Room A-101 · Crowded Lecture Hall</p>
         </div>
-        <div class="metric-value">
-          <span id="humValue">--</span><small>%</small>
+        <div class="mqtt-panel">
+          <div class="mqtt-row">
+            <span>MQTT Broker</span>
+            <strong id="mqttStatus">Connected</strong>
+          </div>
+          <div class="mqtt-row">
+            <span>Topic</span>
+            <strong id="mqttTopic">campus/room-a101/sensors</strong>
+          </div>
+          <div class="mqtt-row">
+            <span>Refresh</span>
+            <strong>Every 6s</strong>
+          </div>
+          <div class="pulse-bar" aria-hidden="true">
+            <span></span>
+          </div>
         </div>
-        <div class="meter"><div id="humMeter" class="meter-fill"></div></div>
-        <p class="metric-hint">Ideal range 40–60%</p>
-      </article>
+      </section>
 
-      <article class="metric-card" data-metric="light">
-        <div class="metric-head">
-          <p>Light Level</p>
-          <span class="badge" id="lightBadge">OK</span>
-        </div>
-        <div class="metric-value">
-          <span id="lightValue">--</span><small>lux</small>
-        </div>
-        <div class="meter"><div id="lightMeter" class="meter-fill"></div></div>
-        <p class="metric-hint">Target 300–700 lux</p>
-      </article>
+      <section class="metrics" aria-label="Sensor readings">
+        <article class="metric-card" data-metric="temperature">
+          <div class="metric-head">
+            <p>Temperature</p>
+            <span class="badge" id="tempBadge">OK</span>
+          </div>
+          <div class="metric-value">
+            <span id="tempValue">--</span><small>°C</small>
+          </div>
+          <div class="meter"><div id="tempMeter" class="meter-fill"></div></div>
+          <p class="metric-hint">Comfort range 20–26°C</p>
+        </article>
 
-      <article class="metric-card" data-metric="occupancy">
-        <div class="metric-head">
-          <p>Occupancy</p>
-          <span class="badge" id="occBadge">OK</span>
-        </div>
-        <div class="metric-value">
-          <span id="occValue">--</span><small>people</small>
-        </div>
-        <div class="meter"><div id="occMeter" class="meter-fill"></div></div>
-        <p class="metric-hint">Capacity 40 seats</p>
-      </article>
-    </section>
+        <article class="metric-card" data-metric="humidity">
+          <div class="metric-head">
+            <p>Humidity</p>
+            <span class="badge" id="humBadge">OK</span>
+          </div>
+          <div class="metric-value">
+            <span id="humValue">--</span><small>%</small>
+          </div>
+          <div class="meter"><div id="humMeter" class="meter-fill"></div></div>
+          <p class="metric-hint">Ideal range 40–60%</p>
+        </article>
 
-    <section class="panels">
-      <article class="panel chart-panel">
+        <article class="metric-card" data-metric="light">
+          <div class="metric-head">
+            <p>Light Level</p>
+            <span class="badge" id="lightBadge">OK</span>
+          </div>
+          <div class="metric-value">
+            <span id="lightValue">--</span><small>lux</small>
+          </div>
+          <div class="meter"><div id="lightMeter" class="meter-fill"></div></div>
+          <p class="metric-hint">Target 300–700 lux</p>
+        </article>
+
+        <article class="metric-card" data-metric="occupancy">
+          <div class="metric-head">
+            <p>Occupancy</p>
+            <span class="badge" id="occBadge">OK</span>
+          </div>
+          <div class="metric-value">
+            <span id="occValue">--</span><small>people</small>
+          </div>
+          <div class="meter"><div id="occMeter" class="meter-fill"></div></div>
+          <p class="metric-hint" id="occHint">Capacity 40 seats</p>
+        </article>
+      </section>
+
+      <section class="panels">
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">Historical Trend</p>
+              <h3>Sensor History · Last 20 Samples</h3>
+            </div>
+            <div class="legend">
+              <span><i class="lg temp"></i>Temp</span>
+              <span><i class="lg hum"></i>Humidity</span>
+              <span><i class="lg light"></i>Light</span>
+            </div>
+          </div>
+          <canvas id="historyChart" width="900" height="280" aria-label="Sensor history chart"></canvas>
+        </article>
+
+        <article class="panel side-stack">
+          <div class="alerts-box">
+            <div class="panel-head">
+              <div>
+                <p class="section-label">Alerts</p>
+                <h3>Condition Watch</h3>
+              </div>
+              <span class="alert-count" id="alertCount">0</span>
+            </div>
+            <ul id="alertList" class="alert-list">
+              <li class="empty-state">No active alerts. Classroom looks stable.</li>
+            </ul>
+          </div>
+
+          <div class="energy-box">
+            <div class="panel-head">
+              <div>
+                <p class="section-label">Energy Tips</p>
+                <h3>Recommendations</h3>
+              </div>
+            </div>
+            <p id="energyTip" class="energy-tip">Awaiting latest room sample…</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="log-panel">
         <div class="panel-head">
           <div>
-            <p class="section-label">Historical Trend</p>
-            <h3>Simulated Sensor History</h3>
+            <p class="section-label">MQTT Stream</p>
+            <h3>Recent Sensor Payloads</h3>
           </div>
-          <div class="legend">
-            <span><i class="lg temp"></i>Temp</span>
-            <span><i class="lg hum"></i>Humidity</span>
-            <span><i class="lg light"></i>Light</span>
-          </div>
+          <button id="clearLog" type="button" class="ghost-btn">Clear</button>
         </div>
-        <canvas id="historyChart" width="900" height="280" aria-label="Sensor history chart"></canvas>
-      </article>
+        <div id="mqttLog" class="mqtt-log" aria-live="polite"></div>
+      </section>
+    </main>
 
-      <article class="panel side-stack">
-        <div class="alerts-box">
-          <div class="panel-head">
-            <div>
-              <p class="section-label">Alerts</p>
-              <h3>Condition Watch</h3>
-            </div>
-            <span class="alert-count" id="alertCount">0</span>
-          </div>
-          <ul id="alertList" class="alert-list">
-            <li class="empty-state">No active alerts. Classroom looks stable.</li>
-          </ul>
-        </div>
-
-        <div class="energy-box">
-          <div class="panel-head">
-            <div>
-              <p class="section-label">Energy Tips</p>
-              <h3>Recommendations</h3>
-            </div>
-          </div>
-          <p id="energyTip" class="energy-tip">
-            Waiting for the next simulation cycle…
-          </p>
-        </div>
-      </article>
-    </section>
-
-    <section class="log-panel">
-      <div class="panel-head">
-        <div>
-          <p class="section-label">MQTT Stream</p>
-          <h3>Incoming Virtual Packets</h3>
-        </div>
-        <button id="clearLog" type="button" class="ghost-btn">Clear</button>
-      </div>
-      <div id="mqttLog" class="mqtt-log" aria-live="polite"></div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <p>
-      Virtual Smart Classroom Monitoring System · Group:
-      Wasseem Haggag · Gamal AlRubaai · Faisal Haffar
-    </p>
-    <p>Frontend simulation for Netlify · Values refresh every 3 seconds</p>
-  </footer>
+    <footer class="footer">
+      <p>
+        Smart Classroom Telemetry · Campus Operations ·
+        Wasseem Haggag · Gamal AlRubaai · Faisal Haffar
+      </p>
+      <p>Live sensor feed · Sample interval 6 seconds</p>
+    </footer>
+  </div>
 
   <script src="js/app.js"></script>
 </body>

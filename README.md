@@ -10,18 +10,23 @@ Software-only Internet of Things (IoT) project that simulates classroom sensors 
 
 ## Project Summary
 
-This dashboard demonstrates IoT classroom monitoring without physical hardware. Virtual sensor values for temperature, humidity, light level, and occupancy refresh every 3 seconds to simulate MQTT streaming and real-time monitoring.
+Frontend campus telemetry dashboard with operator login, multi-classroom profiles, and correlated sensor simulation (temperature, humidity, light, occupancy). Readings refresh every 6 seconds with smooth drift around each room baseline.
+
+## Login
+
+- Username: `ADMIN`
+- Password: `ADMIN123`
 
 ## Features
 
-- Simulated temperature and humidity monitoring
-- Classroom lighting level simulation
-- Occupancy detection simulation
-- Live dashboard updates every 3 seconds
-- Historical trend chart
-- Alerts when values leave comfort ranges
-- Energy-saving recommendations
-- MQTT-style packet log (frontend simulation)
+- Operator sign-in screen
+- Three classroom profiles (A-101, B-204, C-102) with room switcher
+- Correlated, room-aware sensor drift (no wild random jumps)
+- Live dashboard updates every 6 seconds
+- Historical trend chart seeded per room
+- Threshold-based alerts and energy recommendations
+- Room-specific MQTT topic payload stream
+- Mobile-safe layout (notch / home indicator padding)
 
 ## Tech Stack (Frontend Demo)
 
@@ -52,4 +57,4 @@ npx serve .
 
 ## Note
 
-Values are randomly generated for demonstration. This frontend version is designed for presentation and Netlify deployment.
+Sensor values are generated in the browser for demonstration and presentation. Deploy the site root directly to Netlify.
