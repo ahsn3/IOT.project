@@ -24,21 +24,28 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  margin: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  background-color: #071018;
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   min-height: 100%;
   min-height: 100dvh;
-}
-
-body {
   font-family: var(--sans);
   color: var(--text);
-  background:
+  background-color: #071018;
+  background-image:
     radial-gradient(circle at 15% 10%, rgba(45, 212, 191, 0.12), transparent 28%),
     radial-gradient(circle at 85% 0%, rgba(56, 189, 248, 0.14), transparent 30%),
     linear-gradient(160deg, #071018 0%, #0b1220 45%, #101826 100%);
+  background-attachment: fixed;
   overflow-x: hidden;
+  overscroll-behavior: none;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);
@@ -257,6 +264,37 @@ body {
   font-size: 0.88rem;
 }
 
+.login-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  background: rgba(7, 16, 24, 0.55);
+}
+
+.login-progress strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.login-progress p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.login-spinner {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(145, 163, 190, 0.25);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
 .login-btn {
   border: 0;
   border-radius: 14px;
@@ -267,12 +305,24 @@ body {
   background: linear-gradient(135deg, #2dd4bf, #38bdf8);
   cursor: pointer;
   box-shadow: 0 10px 30px rgba(45, 212, 191, 0.22);
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
 }
 
-.login-btn:hover {
+.login-btn:hover:not(:disabled) {
   filter: brightness(1.05);
   transform: translateY(-1px);
+}
+
+.login-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none;
+}
+
+.login-card.is-loading .field input,
+.login-card.is-loading .eye-btn {
+  pointer-events: none;
+  opacity: 0.65;
 }
 
 .login-footer-meta {

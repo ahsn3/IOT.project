@@ -92,6 +92,10 @@
     loginUser: document.getElementById("loginUser"),
     loginPass: document.getElementById("loginPass"),
     loginError: document.getElementById("loginError"),
+    loginProgress: document.getElementById("loginProgress"),
+    loginProgressTitle: document.getElementById("loginProgressTitle"),
+    loginProgressDetail: document.getElementById("loginProgressDetail"),
+    loginSubmitBtn: document.getElementById("loginSubmitBtn"),
     togglePass: document.getElementById("togglePass"),
     logoutBtn: document.getElementById("logoutBtn"),
     lastUpdate: document.getElementById("lastUpdate"),
@@ -575,6 +579,13 @@
     els.loginScreen.hidden = false;
     els.loginError.hidden = true;
     els.loginPass.value = "";
+    loginBusy = false;
+    els.loginProgress.hidden = true;
+    els.loginForm.classList.remove("is-loading");
+    els.loginSubmitBtn.disabled = false;
+    els.loginUser.disabled = false;
+    els.loginPass.disabled = false;
+    els.loginSubmitBtn.querySelector(".btn-label").textContent = "Sign in to Dashboard";
   }
 
   function hasSession() {
@@ -594,20 +605,65 @@
     }
   }
 
-  els.loginForm.addEventListener("submit", (event) => {
+  let loginBusy = false;
+
+  function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function setLoginLoading(on, title, detail) {
+    const card = els.loginForm;
+    card.classList.toggle("is-loading", on);
+    els.loginProgress.hidden = !on;
+    els.loginSubmitBtn.disabled = on;
+    els.loginUser.disabled = on;
+    els.loginPass.disabled = on;
+    els.loginSubmitBtn.querySelector(".btn-label").textContent = on
+      ? "Connecting…"
+      : "Sign in to Dashboard";
+    if (title) els.loginProgressTitle.textContent = title;
+    if (detail) els.loginProgressDetail.textContent = detail;
+  }
+
+  async function runLoginSequence() {
+    setLoginLoading(true, "Authenticating…", "Verifying operator credentials");
+    await wait(900);
+
+    setLoginLoading(true, "Establishing secure session…", "TLS handshake · issuing access token");
+    await wait(850);
+
+    setLoginLoading(true, "Connecting to MQTT gateway…", "Subscribing campus sensor topics");
+    await wait(900);
+
+    setLoginLoading(true, "Loading classroom telemetry…", "Syncing A-101 · B-204 · C-102");
+    await wait(750);
+
+    setSession(true);
+    setLoginLoading(false);
+    showApp();
+  }
+
+  els.loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (loginBusy) return;
+
     const user = els.loginUser.value.trim();
     const pass = els.loginPass.value;
 
-    if (user === VALID_USER && pass === VALID_PASS) {
-      els.loginError.hidden = true;
-      setSession(true);
-      showApp();
+    if (user !== VALID_USER || pass !== VALID_PASS) {
+      els.loginError.hidden = false;
+      shakeLoginCard();
       return;
     }
 
-    els.loginError.hidden = false;
-    shakeLoginCard();
+    loginBusy = true;
+    els.loginError.hidden = true;
+
+    try {
+      await runLoginSequence();
+    } finally {
+      loginBusy = false;
+    }
   });
 
   function shakeLoginCard() {

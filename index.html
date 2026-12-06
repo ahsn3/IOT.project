@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background-color:#071018">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#071018" />
+  <meta name="theme-color" content="#071018" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#071018" media="(prefers-color-scheme: dark)" />
+  <meta name="msapplication-navbutton-color" content="#071018" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Smart Classroom Telemetry · Campus Operations</title>
   <meta name="description" content="Campus smart classroom telemetry dashboard for live environmental monitoring, occupancy analytics, and facility alerts." />
@@ -20,7 +25,7 @@
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
   <meta property="og:image:alt" content="Smart Classroom Telemetry dashboard preview" />
-  <meta property="og:url" content="https://github.com/ahsn3/IOT.project" />
+  <meta property="og:url" content="https://iotiau.netlify.app/" />
 
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -83,8 +88,16 @@
 
         <p id="loginError" class="login-error" hidden>Invalid credentials. Check username and password.</p>
 
-        <button type="submit" class="login-btn">
-          <span>Sign in to Dashboard</span>
+        <div id="loginProgress" class="login-progress" hidden>
+          <div class="login-spinner" aria-hidden="true"></div>
+          <div>
+            <strong id="loginProgressTitle">Authenticating…</strong>
+            <p id="loginProgressDetail">Verifying operator credentials</p>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginSubmitBtn">
+          <span class="btn-label">Sign in to Dashboard</span>
         </button>
 
         <div class="login-footer-meta">
