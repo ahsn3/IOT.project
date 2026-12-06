@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Smart Classroom Monitoring System</title>
+  <meta name="description" content="Software-only IoT classroom monitoring dashboard with simulated sensors." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <p class="brand-kicker">Software-Only IoT</p>
+        <h1>Virtual Smart Classroom</h1>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span>LIVE SIMULATION</span>
+      </div>
+      <div class="clock-block">
+        <span class="clock-label">Last update</span>
+        <time id="lastUpdate">--:--:--</time>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="hero-status">
+      <div>
+        <p class="section-label">Classroom Status</p>
+        <h2 id="classroomStatus">Normal Conditions</h2>
+        <p id="statusMessage" class="status-copy">
+          Virtual sensors are streaming simulated MQTT readings every 3 seconds.
+        </p>
+      </div>
+      <div class="mqtt-panel">
+        <div class="mqtt-row">
+          <span>MQTT Broker</span>
+          <strong id="mqttStatus">Connected</strong>
+        </div>
+        <div class="mqtt-row">
+          <span>Topic</span>
+          <strong>classroom/sensors/#</strong>
+        </div>
+        <div class="mqtt-row">
+          <span>Refresh</span>
+          <strong>Every 3s</strong>
+        </div>
+        <div class="pulse-bar" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Sensor readings">
+      <article class="metric-card" data-metric="temperature">
+        <div class="metric-head">
+          <p>Temperature</p>
+          <span class="badge" id="tempBadge">OK</span>
+        </div>
+        <div class="metric-value">
+          <span id="tempValue">--</span><small>°C</small>
+        </div>
+        <div class="meter"><div id="tempMeter" class="meter-fill"></div></div>
+        <p class="metric-hint">Comfort range 20–26°C</p>
+      </article>
+
+      <article class="metric-card" data-metric="humidity">
+        <div class="metric-head">
+          <p>Humidity</p>
+          <span class="badge" id="humBadge">OK</span>
+        </div>
+        <div class="metric-value">
+          <span id="humValue">--</span><small>%</small>
+        </div>
+        <div class="meter"><div id="humMeter" class="meter-fill"></div></div>
+        <p class="metric-hint">Ideal range 40–60%</p>
+      </article>
+
+      <article class="metric-card" data-metric="light">
+        <div class="metric-head">
+          <p>Light Level</p>
+          <span class="badge" id="lightBadge">OK</span>
+        </div>
+        <div class="metric-value">
+          <span id="lightValue">--</span><small>lux</small>
+        </div>
+        <div class="meter"><div id="lightMeter" class="meter-fill"></div></div>
+        <p class="metric-hint">Target 300–700 lux</p>
+      </article>
+
+      <article class="metric-card" data-metric="occupancy">
+        <div class="metric-head">
+          <p>Occupancy</p>
+          <span class="badge" id="occBadge">OK</span>
+        </div>
+        <div class="metric-value">
+          <span id="occValue">--</span><small>people</small>
+        </div>
+        <div class="meter"><div id="occMeter" class="meter-fill"></div></div>
+        <p class="metric-hint">Capacity 40 seats</p>
+      </article>
+    </section>
+
+    <section class="panels">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Historical Trend</p>
+            <h3>Simulated Sensor History</h3>
+          </div>
+          <div class="legend">
+            <span><i class="lg temp"></i>Temp</span>
+            <span><i class="lg hum"></i>Humidity</span>
+            <span><i class="lg light"></i>Light</span>
+          </div>
+        </div>
+        <canvas id="historyChart" width="900" height="280" aria-label="Sensor history chart"></canvas>
+      </article>
+
+      <article class="panel side-stack">
+        <div class="alerts-box">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">Alerts</p>
+              <h3>Condition Watch</h3>
+            </div>
+            <span class="alert-count" id="alertCount">0</span>
+          </div>
+          <ul id="alertList" class="alert-list">
+            <li class="empty-state">No active alerts. Classroom looks stable.</li>
+          </ul>
+        </div>
+
+        <div class="energy-box">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">Energy Tips</p>
+              <h3>Recommendations</h3>
+            </div>
+          </div>
+          <p id="energyTip" class="energy-tip">
+            Waiting for the next simulation cycle…
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="log-panel">
+      <div class="panel-head">
+        <div>
+          <p class="section-label">MQTT Stream</p>
+          <h3>Incoming Virtual Packets</h3>
+        </div>
+        <button id="clearLog" type="button" class="ghost-btn">Clear</button>
+      </div>
+      <div id="mqttLog" class="mqtt-log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Virtual Smart Classroom Monitoring System · Group:
+      Wasseem Haggag · Gamal AlRubaai · Faisal Haffar
+    </p>
+    <p>Frontend simulation for Netlify · Values refresh every 3 seconds</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

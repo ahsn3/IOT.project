@@ -1,0 +1,16 @@
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
+node_modules/
+backend/
+broker/
+config/
+dashboard/
+data/
+docs/
+nodered/
+scripts/
+sensors/
